@@ -59,7 +59,7 @@ import fr.paris.lutece.test.LuteceTestCase;
 import jakarta.inject.Inject;
 
 /**
- * Import of a form from invalid JSON data
+ * Import of a form from JSON data
  */
 public class FormJsonServiceFormImportTest extends LuteceTestCase
 {
@@ -91,6 +91,31 @@ public class FormJsonServiceFormImportTest extends LuteceTestCase
     {
         FormMessageHome.removeByForm( _form.getId( ) );
         FormHome.remove( _form.getId( ) );
+    }
+
+    /**
+     * The import of the export of a form returns the identifier of the copy it creates
+     *
+     * @throws Exception
+     *             if the form cannot be exported
+     */
+    @Test
+    public void testImportReturnsTheIdOfTheCopy( ) throws Exception
+    {
+        int nIdCopy = _formJsonService.jsonImportForm( _formJsonService.jsonExportForm( _form.getId( ) ), Locale.ENGLISH );
+        try
+        {
+            assertNotEquals( _form.getId( ), nIdCopy );
+            Form copy = FormHome.findByPrimaryKey( nIdCopy );
+            assertNotNull( copy );
+            assertTrue( copy.getTitle( ).contains( _form.getTitle( ) ) );
+            assertNotNull( FormMessageHome.findByForm( nIdCopy ) );
+        }
+        finally
+        {
+            FormMessageHome.removeByForm( nIdCopy );
+            FormHome.remove( nIdCopy );
+        }
     }
 
     /**

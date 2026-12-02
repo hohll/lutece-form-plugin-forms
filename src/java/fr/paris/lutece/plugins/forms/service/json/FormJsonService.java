@@ -198,13 +198,20 @@ public class FormJsonService extends AbstractFormJsonService
     /**
      * Import the form from a Json Object.
      * 
+     * @param json
+     *            the JSON export of the form
+     * @param locale
+     *            the locale of the title given to the copy
+     * @return the identifier of the imported form
+     * @throws JsonProcessingException
+     *             if the JSON cannot be read
      * @throws FormJsonImportException
      *             if the JSON data lacks a key
      */
     @Transactional
-    public void jsonImportForm( String json, Locale locale ) throws JsonProcessingException
+    public int jsonImportForm( String json, Locale locale ) throws JsonProcessingException
     {
-        jsonImportForm( json, locale, FormsConstants.DEFAULT_ID_VALUE );
+        return jsonImportForm( json, locale, FormsConstants.DEFAULT_ID_VALUE );
     }
 
     /**
@@ -216,11 +223,12 @@ public class FormJsonService extends AbstractFormJsonService
      *            the locale
      * @param nIdSourceForm
      *            the form copied (its questions' files are kept), or DEFAULT_ID_VALUE for a form imported from a file
+     * @return the identifier of the imported form
      * @throws JsonProcessingException
      *             if the JSON data is invalid
      */
     @Transactional
-    public void jsonImportForm( String json, Locale locale, int nIdSourceForm ) throws JsonProcessingException
+    public int jsonImportForm( String json, Locale locale, int nIdSourceForm ) throws JsonProcessingException
     {
         jsonImportForm( json, nIdSourceForm, new ImportReport( locale ) );
     }
@@ -280,6 +288,8 @@ public class FormJsonService extends AbstractFormJsonService
         importTransitions( transitionList, controlList );
         importControls( controlList, controlMappingList, controlGroupList );
         importFormExportConfig( newIdForm, formExportConfigList );
+
+        return newIdForm;
     }
 
     private int importForm( FormJsonData jsonData, ImportReport report )
