@@ -46,11 +46,12 @@ INSERT INTO core_user_role (role_key,id_user) VALUES ('forms_manager',2);
 DELETE FROM core_admin_role_resource WHERE role_key = 'forms_manager';
 INSERT INTO core_admin_role_resource (role_key,resource_type,resource_id,permission) VALUES ('forms_manager','FORMS_FORM','*','*');
 INSERT INTO core_admin_role_resource (role_key,resource_type,resource_id,permission) VALUES ('forms_multiview','FORM_PANEL_CONF','*','*');
-INSERT INTO core_admin_role_resource (role_key,resource_type,resource_id,permission) VALUES ('forms_manager','GLOBAL_FORMS_ACTION','','');
+INSERT INTO core_admin_role_resource (role_key,resource_type,resource_id,permission) VALUES ('forms_manager','GLOBAL_FORMS_ACTION','*','*');
 --
 -- Init  table core_dashboard
 --
 INSERT INTO core_dashboard(dashboard_name, dashboard_column, dashboard_order) VALUES('FORMS', 3, 2);
+INSERT INTO core_dashboard(dashboard_name, dashboard_column, dashboard_order) VALUES('FORMS_NOTIFICATION', 5, 4);
 
 --
 -- Dumping data for table core_portlet_type

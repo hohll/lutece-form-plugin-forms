@@ -9,10 +9,16 @@
 		<#assign pageTitle><span class="avatar avatar-sm bg-purple-lt me-2"><@icon style='message-2' /></span>#i18n{forms.multiviewForms.title}</#assign>
 		<@pageHeader id='multiviewFormsHeader' title=pageTitle toolsClass='gap-2'>
 			<#if multiviewExportAction??>
-			<@div class='dropdown'>
-				<@button id='btn_export' class='justify-content-start' title='#i18n{forms.adminFeature.multiviewForms.export.buttonName}' tooltip=hasSelectedForm?then( '', '#i18n{forms.export.error.filter}' ) buttonIcon='download' disabled=( !table_template?has_content || !hasSelectedForm ) dropdownMenu=true>
-					<@p class='dropdown-header'>#i18n{forms.multiviewForms.export.menuTitle}</@p>
-					<hr class="dropdown-divider">
+			<#-- Tabler dropdown: a toggle button and a menu of plain items. A disabled button receives no pointer event, so the reason it is
+			     disabled is the title of the wrapper -->
+			<#assign exportDisabled = !table_template?has_content || !hasSelectedForm />
+			<#assign exportWrapperParams = exportDisabled?then( {"title": "#i18n{forms.export.error.filter}"}, {} ) />
+			<#assign exportToggleParams = {"data-bs-toggle": "dropdown", "aria-expanded": "false"} />
+			<#assign exportMenuParams = {"aria-labelledby": "btn_export"} />
+			<@div class='dropdown' params=exportWrapperParams>
+				<@button id='btn_export' color='light' class='dropdown-toggle' title='#i18n{forms.adminFeature.multiviewForms.export.buttonName}' buttonIcon='download' disabled=exportDisabled params=exportToggleParams />
+				<@div class='dropdown-menu dropdown-menu-end dropdown-menu-arrow' params=exportMenuParams>
+					<span class="dropdown-header">#i18n{forms.multiviewForms.export.menuTitle}</span>
 					<#list format_export_list![] as format>
 					<#assign formatName = ( format.name!'' )?upper_case>
 					<#if formatName?contains('PDF')>
@@ -24,9 +30,9 @@
 					<#else>
 						<#assign formatIcon = 'file'>
 					</#if>
-					<@button type='button' class='dropdown-item justify-content-start' params={"data-format-export": "${format.code}"} buttonIcon=formatIcon title=format.name />
+					<button type="button" class="dropdown-item" data-format-export="${format.code}"><@icon style=formatIcon class='dropdown-item-icon' />${format.name}</button>
 					</#list>
-				</@button>
+				</@div>
 			</@div>
 			</#if>
 			<#if multiviewConfigAction??>

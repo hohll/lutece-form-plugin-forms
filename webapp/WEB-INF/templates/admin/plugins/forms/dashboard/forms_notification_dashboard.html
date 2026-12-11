@@ -1,0 +1,25 @@
+<#-- Notification zone of the admin header (FormsNotificationDashboardComponent): the forms the user may modify that open or close by date
+     around now, and the open forms that reach their response limit. Each line opens the parameters of its form.
+     Nothing is rendered when there is no event: the component then returns an empty string. -->
+<#assign typeIcons = { 'FULL': 'lock', 'CLOSING': 'clock-exclamation', 'NEARLY_FULL': 'gauge', 'OPENING': 'calendar-event', 'CLOSED': 'calendar-off', 'OPENED': 'calendar-check' } />
+<#assign typeColors = { 'FULL': 'text-danger', 'CLOSING': 'text-warning', 'NEARLY_FULL': 'text-warning', 'OPENING': 'text-primary', 'CLOSED': 'text-secondary', 'OPENED': 'text-success' } />
+<@div class='forms-notification' params={"data-count": "${nb_notifications}"}>
+	<@div class='d-flex align-items-center mb-1'>
+		<@span class='status-dot status-dot-animated bg-primary me-2'></@span>
+		<@span class='text-body fw-bold'>${label}</@span>
+	</@div>
+	<#list notification_list as item>
+	<#assign itemType>#i18n{forms.formsNotification.type.${item.type}}</#assign><#assign itemType = itemType?markup_string />
+	<#assign itemDetail><#if item.response_limit>${itemType} - ${item.response_count?c} / ${item.max_response_count?c} #i18n{forms.formsNotification.labelResponses}<#else>${itemType} ${item.date}</#if></#assign><#assign itemDetail = itemDetail?markup_string />
+	<@link href='jsp/admin/plugins/forms/ManageForms.jsp?view=modifyForm&id_form=${item.id_form?c}' class='d-flex align-items-center text-reset py-1 px-2' title='${item.title} : ${itemDetail}'>
+		<@icon style=typeIcons[item.type] class='${typeColors[item.type]} me-2' />
+		<@span class='d-flex flex-column text-truncate'>
+			<@span class='text-truncate fw-semibold'>${item.title}</@span>
+			<@span class='text-secondary small fw-normal'>${itemDetail}</@span>
+		</@span>
+	</@link>
+	</#list>
+	<#if nb_hidden gt 0>
+	<@link href='jsp/admin/plugins/forms/ManageForms.jsp' class='d-block text-secondary small py-1 px-2'>#i18n{forms.formsNotification.labelMore} ${nb_hidden?c}</@link>
+	</#if>
+</@div>

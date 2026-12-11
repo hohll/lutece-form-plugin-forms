@@ -121,6 +121,11 @@
             <dashboard-component-class>fr.paris.lutece.plugins.forms.web.FormsDashboardComponent</dashboard-component-class>
             <dashboard-feature-right>FORMS_MANAGEMENT</dashboard-feature-right>
         </dashboard-component>
+        <dashboard-component>
+            <dashboard-component-name>FORMS_NOTIFICATION</dashboard-component-name>
+            <dashboard-component-class>fr.paris.lutece.plugins.forms.web.FormsNotificationDashboardComponent</dashboard-component-class>
+            <dashboard-feature-right>FORMS_MANAGEMENT</dashboard-feature-right>
+        </dashboard-component>
     </dashboard-components>
 
     <!-- Portlet parameters -->

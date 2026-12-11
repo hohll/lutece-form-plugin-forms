@@ -225,3 +225,26 @@ DELETE FROM workflow_resource_history WHERE resource_type = 'FORMS_FORM_RESPONSE
 -- preconditions onFail:MARK_RAN onError:MARK_RAN
 -- precondition-table-exists table:workflow_resource_workflow
 DELETE FROM workflow_resource_workflow WHERE resource_type = 'FORMS_FORM_RESPONSE' AND NOT EXISTS ( SELECT 1 FROM forms_response r WHERE r.id_response = workflow_resource_workflow.id_resource );
+
+-- changeset forms:update_db_forms-4.0.2-4.1.0.sql-dashboard-notification
+-- preconditions onFail:MARK_RAN onError:WARN
+-- comment Forms entry of the notifications menu of the admin header (zone 5): forms that open or close by date, or reach their response limit
+-- precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM core_dashboard WHERE dashboard_name = 'FORMS_NOTIFICATION'
+INSERT INTO core_dashboard(dashboard_name, dashboard_column, dashboard_order) VALUES('FORMS_NOTIFICATION', 5, 4);
+
+-- changeset forms:update_db_forms-4.0.2-4.1.0.sql-global-action-rbac-cleanup
+-- preconditions onFail:MARK_RAN onError:WARN
+-- comment The former init script granted GLOBAL_FORMS_ACTION with an empty resource id and permission, which never matches: removed
+DELETE FROM core_admin_role_resource WHERE resource_type = 'GLOBAL_FORMS_ACTION' AND resource_id = '' AND permission = '';
+
+-- changeset forms:update_db_forms-4.0.2-4.1.0.sql-global-action-rbac-super-admin
+-- preconditions onFail:MARK_RAN onError:WARN
+-- comment The super_admin role performs the global forms actions (export of the responses of the multiview), as on a fresh install
+-- precondition-sql-check expectedResult:1 SELECT COUNT(*) FROM core_admin_role r WHERE r.role_key = 'super_admin' AND NOT EXISTS ( SELECT 1 FROM core_admin_role_resource a WHERE a.role_key = 'super_admin' AND a.resource_type = 'GLOBAL_FORMS_ACTION' AND a.resource_id = '*' AND a.permission = '*' )
+INSERT INTO core_admin_role_resource (role_key,resource_type,resource_id,permission) VALUES ('super_admin','GLOBAL_FORMS_ACTION','*','*');
+
+-- changeset forms:update_db_forms-4.0.2-4.1.0.sql-global-action-rbac-forms-manager
+-- preconditions onFail:MARK_RAN onError:WARN
+-- comment The forms_manager role performs the global forms actions (export of the responses of the multiview), as the init script intended
+-- precondition-sql-check expectedResult:1 SELECT COUNT(*) FROM core_admin_role r WHERE r.role_key = 'forms_manager' AND NOT EXISTS ( SELECT 1 FROM core_admin_role_resource a WHERE a.role_key = 'forms_manager' AND a.resource_type = 'GLOBAL_FORMS_ACTION' AND a.resource_id = '*' AND a.permission = '*' )
+INSERT INTO core_admin_role_resource (role_key,resource_type,resource_id,permission) VALUES ('forms_manager','GLOBAL_FORMS_ACTION','*','*');
